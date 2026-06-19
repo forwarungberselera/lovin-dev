@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import sloth from "@/assets/sloth.png";
-import { Instagram, Twitter, Youtube, Music, Coffee, Mail, Leaf } from "lucide-react";
+import { Leaf } from "lucide-react";
+import { useLovinConfig } from "@/lib/lovin-config";
+import { ICONS } from "@/lib/lovin-icons";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,22 +24,6 @@ export const Route = createFileRoute("/")({
   component: Lovin,
 });
 
-type LinkItem = {
-  label: string;
-  sub?: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-};
-
-const links: LinkItem[] = [
-  { label: "Instagram", sub: "@lovin.slow", href: "#", icon: Instagram },
-  { label: "Twitter", sub: "cuit-cuit santai", href: "#", icon: Twitter },
-  { label: "YouTube", sub: "video lambat tapi pasti", href: "#", icon: Youtube },
-  { label: "Playlist Rebahan", sub: "untuk sore yang malas", href: "#", icon: Music },
-  { label: "Traktir Kopi", sub: "buat begadang, eh, tidur", href: "#", icon: Coffee },
-  { label: "Email Saya", sub: "balas dalam 3–5 hari kerja 🦥", href: "#", icon: Mail },
-];
-
 function Leaves() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -50,12 +36,12 @@ function Leaves() {
 }
 
 function Lovin() {
+  const [cfg] = useLovinConfig();
   return (
     <main className="relative min-h-screen w-full">
       <Leaves />
 
       <div className="relative mx-auto flex max-w-md flex-col items-center px-5 pt-14 pb-20">
-        {/* Branch + sloth */}
         <div className="relative mb-6 w-full">
           <div className="mx-auto h-2 w-4/5 rounded-full bg-[color:var(--bark)]/70 shadow-soft" />
           <div className="flex justify-center -mt-1">
@@ -69,38 +55,41 @@ function Lovin() {
           </div>
         </div>
 
-        <h1 className="text-5xl text-foreground">Lovin</h1>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          pelan-pelan saja · semua link ada di sini 🦥
-        </p>
+        <h1 className="text-5xl text-foreground">{cfg.title}</h1>
+        <p className="mt-2 text-center text-sm text-muted-foreground">{cfg.tagline}</p>
 
-        <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">
-          <span className="h-2 w-2 rounded-full bg-[color:var(--leaf)]" />
-          mode: santuy
-        </div>
+        {cfg.badge && (
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">
+            <span className="h-2 w-2 rounded-full bg-[color:var(--leaf)]" />
+            {cfg.badge}
+          </div>
+        )}
 
         <ul className="mt-10 flex w-full flex-col gap-3">
-          {links.map(({ label, sub, href, icon: Icon }) => (
-            <li key={label}>
-              <a
-                href={href}
-                className="group flex items-center gap-4 rounded-2xl border border-border bg-card px-4 py-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-leaf hover:border-[color:var(--leaf)]/50"
-              >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--leaf)]/15 text-[color:var(--leaf)] transition-transform group-hover:rotate-[-6deg]">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span className="flex-1">
-                  <span className="block font-semibold text-card-foreground">{label}</span>
-                  {sub && <span className="block text-xs text-muted-foreground">{sub}</span>}
-                </span>
-                <span className="text-muted-foreground transition-transform group-hover:translate-x-1">→</span>
-              </a>
-            </li>
-          ))}
+          {cfg.links.map(({ id, label, sub, href, icon }) => {
+            const Icon = ICONS[icon] ?? ICONS.Link;
+            return (
+              <li key={id}>
+                <a
+                  href={href || "#"}
+                  className="group flex items-center gap-4 rounded-2xl border border-border bg-card px-4 py-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-leaf hover:border-[color:var(--leaf)]/50"
+                >
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--leaf)]/15 text-[color:var(--leaf)] transition-transform group-hover:rotate-[-6deg]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-card-foreground">{label}</span>
+                    {sub && <span className="block text-xs text-muted-foreground">{sub}</span>}
+                  </span>
+                  <span className="text-muted-foreground transition-transform group-hover:translate-x-1">→</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         <footer className="mt-14 text-center text-xs text-muted-foreground">
-          dibuat dengan banyak rebahan · © {new Date().getFullYear()} Lovin
+          {cfg.footer} · © {new Date().getFullYear()} {cfg.title}
         </footer>
       </div>
     </main>
