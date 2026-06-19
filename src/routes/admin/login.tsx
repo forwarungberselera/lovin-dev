@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { checkPassword, login, isAuthenticated } from "@/lib/auth";
+import { isAuthenticated, storeSession } from "@/lib/auth";
+import { loginFn } from "@/lib/server-fns";
 import { Eye, EyeOff, Lock, Leaf, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/admin/login")({
@@ -25,55 +26,48 @@ function LoginPage() {
 
   // Redirect if already authed
   useEffect(() => {
-    if (isAuthenticated()) {
-      navigate({ to: "/admin" });
-    }
+    if (isAuthenticated()) navigate({ to: "/admin" });
   }, [navigate]);
 
   // Lockout countdown
   useEffect(() => {
     if (!locked) return;
-    if (lockTimer <= 0) {
-      setLocked(false);
-      setAttempts(0);
-      return;
-    }
+    if (lockTimer <= 0) { setLocked(false); setAttempts(0); return; }
     const t = setTimeout(() => setLockTimer((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [locked, lockTimer]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (locked) return;
-
+    if (locked || !password) return;
     setLoading(true);
     setError("");
-
-    // Simulate slight delay to prevent brute force timing
-    await new Promise((r) => setTimeout(r, 400));
-
-    if (checkPassword(password)) {
-      login();
-      navigate({ to: "/admin" });
-    } else {
-      const newAttempts = attempts + 1;
-      setAttempts(newAttempts);
-      setPassword("");
-      if (newAttempts >= 5) {
-        setLocked(true);
-        setLockTimer(30);
-        setError("Terlalu banyak percobaan. Tunggu 30 detik.");
+    try {
+      const result = await loginFn({ data: { password } });
+      if (result.ok && result.token) {
+        storeSession(result.token);
+        navigate({ to: "/admin" });
       } else {
-        setError(`Password salah. ${5 - newAttempts} percobaan tersisa.`);
+        const next = attempts + 1;
+        setAttempts(next);
+        setPassword("");
+        if (next >= 5) {
+          setLocked(true);
+          setLockTimer(30);
+          setError("Terlalu banyak percobaan. Tunggu 30 detik.");
+        } else {
+          setError(`Password salah. ${5 - next} percobaan tersisa.`);
+        }
       }
+    } catch {
+      setError("Tidak bisa terhubung ke server. Coba lagi.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4"
-      style={{ background: "var(--gradient-sky)" }}>
-      {/* Decorative leaves */}
+    <div className="flex min-h-screen items-center justify-center px-4" style={{ background: "var(--gradient-sky)" }}>
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <Leaf className="absolute top-12 left-8 h-7 w-7 text-[color:var(--leaf)] opacity-25 animate-sway" />
         <Leaf className="absolute bottom-20 right-10 h-9 w-9 text-[color:var(--leaf)] opacity-20 animate-float-slow" />
@@ -81,10 +75,7 @@ function LoginPage() {
       </div>
 
       <div className="relative w-full max-w-sm">
-        {/* Card */}
         <div className="rounded-3xl border border-border/60 bg-card/90 p-8 shadow-leaf backdrop-blur-sm">
-
-          {/* Logo area */}
           <div className="mb-8 flex flex-col items-center gap-3">
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[color:var(--leaf)]/15 text-[color:var(--leaf)] shadow-soft">
               <Lock className="h-6 w-6" />
@@ -95,9 +86,8 @@ function LoginPage() {
             </div>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="relative">
+            <div>
               <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Password
               </label>
@@ -129,46 +119,32 @@ function LoginPage() {
               </div>
             </div>
 
-            {/* Error message */}
             {error && (
               <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs text-destructive">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
-                {locked && (
-                  <span className="ml-auto font-mono font-semibold">{lockTimer}s</span>
-                )}
+                {locked && <span className="ml-auto font-mono font-semibold">{lockTimer}s</span>}
               </div>
             )}
 
             <button
               type="submit"
               disabled={loading || locked || !password}
-              className={[
-                "mt-2 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200",
-                "bg-primary text-primary-foreground hover:opacity-90 active:scale-[0.98]",
-                "disabled:opacity-50 disabled:cursor-not-allowed",
-              ].join(" ")}
+              className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />
                   Memeriksa...
                 </>
-              ) : locked ? (
-                `Dikunci (${lockTimer}s)`
-              ) : (
-                "Masuk →"
-              )}
+              ) : locked ? `Dikunci (${lockTimer}s)` : "Masuk →"}
             </button>
           </form>
 
-          {/* Hint */}
           <p className="mt-6 text-center text-xs text-muted-foreground/60">
             Password default: <code className="rounded bg-secondary px-1 py-0.5 font-mono">admin123</code>
           </p>
         </div>
-
-        {/* Back link */}
         <div className="mt-4 text-center">
           <a href="/" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
             ← Kembali ke halaman utama

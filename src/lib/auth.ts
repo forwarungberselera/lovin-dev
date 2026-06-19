@@ -1,49 +1,27 @@
-// Simple client-side auth using a hashed PIN stored in localStorage.
-// For production, replace with a real backend auth system.
+/**
+ * Client-side auth helpers.
+ * Password verification and token issuance is done server-side via loginFn.
+ * This file only manages the session token in sessionStorage.
+ */
 
-const AUTH_KEY = "lovin-auth-v1";
-// Default password: "admin123" — change via /admin after first login
-// Stored as a simple hash (not cryptographic, but obfuscated from plain text)
-const DEFAULT_PASS_HASH = btoa("admin123");
+import { getAuthToken, setAuthToken, clearAuthToken } from "./lovin-config";
 
-function getStoredHash(): string {
-  if (typeof window === "undefined") return DEFAULT_PASS_HASH;
-  return window.localStorage.getItem("lovin-pass-hash") ?? DEFAULT_PASS_HASH;
-}
+export { getAuthToken, setAuthToken, clearAuthToken };
 
-export function hashPassword(password: string): string {
-  return btoa(password);
-}
+// ─── Session helpers ──────────────────────────────────────────
 
-export function checkPassword(password: string): boolean {
-  return hashPassword(password) === getStoredHash();
-}
-
-export function changePassword(newPassword: string): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem("lovin-pass-hash", hashPassword(newPassword));
-}
-
-export function login(): void {
-  if (typeof window === "undefined") return;
-  // Session expires after 8 hours
-  const expires = Date.now() + 8 * 60 * 60 * 1000;
-  window.sessionStorage.setItem(AUTH_KEY, String(expires));
-}
-
-export function logout(): void {
-  if (typeof window === "undefined") return;
-  window.sessionStorage.removeItem(AUTH_KEY);
-}
-
+/** Returns true if a token exists in the current session. */
 export function isAuthenticated(): boolean {
   if (typeof window === "undefined") return false;
-  const raw = window.sessionStorage.getItem(AUTH_KEY);
-  if (!raw) return false;
-  const expires = Number(raw);
-  if (Date.now() > expires) {
-    window.sessionStorage.removeItem(AUTH_KEY);
-    return false;
-  }
-  return true;
+  return !!getAuthToken();
+}
+
+/** Stores the server-issued token in sessionStorage (8h TTL enforced server-side). */
+export function storeSession(token: string) {
+  setAuthToken(token);
+}
+
+/** Clears the session token. */
+export function logout() {
+  clearAuthToken();
 }

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import sloth from "@/assets/sloth.png";
 import { Leaf, ExternalLink, TrendingUp } from "lucide-react";
-import { useLovinConfig, recordClick } from "@/lib/lovin-config";
+import { useLovinConfig } from "@/lib/lovin-config";
+import { recordClickFn } from "@/lib/server-fns";
 import { ICONS } from "@/lib/lovin-icons";
 import { useState, useEffect } from "react";
 
@@ -64,7 +65,7 @@ function LinkCard({
 
   const handleClick = () => {
     if (href && href !== "#") {
-      recordClick(id);
+      recordClickFn({ data: { linkId: id } }).catch(() => {});
       setClicked(true);
       setTimeout(() => setClicked(false), 600);
     }
@@ -136,7 +137,7 @@ function LinkCard({
 }
 
 function Lovin() {
-  const [cfg] = useLovinConfig();
+  const cfg = useLovinConfig();
   const [imgError, setImgError] = useState(false);
   const totalClicks = cfg.links.reduce((sum, l) => sum + (l.clicks ?? 0), 0);
 

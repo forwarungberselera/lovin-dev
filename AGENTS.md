@@ -16,9 +16,17 @@ This project uses **TanStack Start** (SSR), **TailwindCSS v4**, and **Bun** as t
 - `vite.config.ts` — build config (no external wrappers)
 - `src/server.ts` — custom SSR entry, handles catastrophic h3 errors gracefully
 - `src/routes/__root.tsx` — root shell, meta tags, error boundary
-- `src/lib/lovin-config.ts` — user-configurable linktree data (localStorage), includes click tracking & theme config
-- `src/lib/auth.ts` — client-side session auth (sessionStorage, 8h expiry, lockout after 5 fails)
-- `src/lib/lovin-icons.tsx` — icon map including custom SVGs (TikTok, WhatsApp, etc.)
-- `src/routes/index.tsx` — public bio page
-- `src/routes/admin/index.tsx` — admin panel at `/admin` (requires login, 5-tab UI)
-- `src/routes/admin/login.tsx` — login page at `/admin/login` (default pass: admin123)
+- `src/lib/redis.ts` — Upstash Redis client (server-side only)
+- `src/lib/server-fns.ts` — TanStack Start server functions: getConfig, saveConfigFn, loginFn, changePasswordFn, recordClickFn
+- `src/lib/lovin-config.ts` — config types, local cache helpers, useLovinConfig (public), useAdminConfig (admin with auto-save)
+- `src/lib/auth.ts` — client session token helpers (token stored in sessionStorage, verified server-side via Redis)
+- `src/routes/index.tsx` — public bio page (fetches config from server)
+- `src/routes/admin/index.tsx` — admin panel at `/admin` (server-verified token, auto-saves to Redis)
+- `src/routes/admin/login.tsx` — login page at `/admin/login` (calls loginFn server function)
+
+## Environment variables
+Required in `.env` (local) and in Vercel/Cloudflare Pages settings:
+- `UPSTASH_REDIS_REST_URL` — from Upstash dashboard
+- `UPSTASH_REDIS_REST_TOKEN` — from Upstash dashboard
+
+See `.env.example` for setup instructions.
