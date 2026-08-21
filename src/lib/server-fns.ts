@@ -17,7 +17,9 @@ const LinkItemSchema = z.object({
   icon: z.string(),
   clicks: z.number().optional().default(0),
   highlight: z.boolean().optional(),
+  active: z.boolean().optional(),
 });
+
 
 const ConfigSchema = z.object({
   title: z.string(),
@@ -80,13 +82,14 @@ export const recordClickFn = createServerFn({ method: "POST" })
       if (!raw) return;
       const cfg = ConfigSchema.safeParse(raw);
       if (!cfg.success) return;
-      const updated: LovinConfig = {
+      const updated = {
         ...cfg.data,
         links: cfg.data.links.map((l) =>
           l.id === data.linkId ? { ...l, clicks: (l.clicks ?? 0) + 1 } : l
         ),
-      };
+      } as unknown as LovinConfig;
       await redis.set(KEYS.config, JSON.stringify(updated));
+
     } catch (err) {
       console.error("[recordClickFn]", err);
     }
@@ -153,11 +156,25 @@ export const verifyTokenFn = createServerFn({ method: "POST" })
     return verifyToken(data.token);
   });
 
+// ─── System status helper ────────────────────────────────────
+export const getSystemStatusFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{ isRedisConfigured: boolean; timestamp: number }> => {
+    const { isRedisConfigured } = await import("./redis");
+    return {
+      isRedisConfigured: isRedisConfigured(),
+      timestamp: Date.now(),
+    };
+  }
+);
+
 // ─── Internal helpers ─────────────────────────────────────────
 function hashPassword(password: string): string {
-  // Simple but consistent hash — for production use bcrypt/argon2 on a real server
-  // Using btoa keeps it consistent with the old client-side code during migration
-  return btoa(unescape(encodeURIComponent(password)));
+  // Base64 hash consistent with project migration
+  try {
+    return btoa(unescape(encodeURIComponent(password)));
+  } catch {
+    return Buffer.from(password).toString("base64");
+  }
 }
 
 function issueToken(): string {
@@ -176,3 +193,4 @@ async function verifyToken(token: string): Promise<boolean> {
     return false;
   }
 }
+

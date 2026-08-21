@@ -10,7 +10,9 @@ export type IconName =
   | "Instagram" | "Twitter" | "Youtube" | "Music" | "Coffee" | "Mail"
   | "Link" | "Heart" | "Globe" | "Github" | "Facebook" | "Linkedin"
   | "Tiktok" | "Whatsapp" | "Telegram" | "Discord" | "Twitch"
-  | "Pinterest" | "Snapchat" | "Store";
+  | "Pinterest" | "Snapchat" | "Store" | "Spotify" | "Headphones"
+  | "Book" | "Camera" | "Film" | "Sparkles" | "Location"
+  | "Phone" | "Portfolio" | "Share" | "Calendar" | "Gift" | "Flame";
 
 export type LinkItem = {
   id: string;
@@ -20,7 +22,9 @@ export type LinkItem = {
   icon: IconName;
   clicks?: number;
   highlight?: boolean;
+  active?: boolean;
 };
+
 
 export type ThemeMode = "light" | "dark" | "auto";
 

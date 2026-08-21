@@ -14,6 +14,18 @@ import {
   ShoppingBag,
   Send,
   MessageCircle,
+  Headphones,
+  BookOpen,
+  Camera,
+  Film,
+  Sparkles,
+  MapPin,
+  Phone,
+  Briefcase,
+  Share2,
+  Calendar,
+  Gift,
+  Flame,
 } from "lucide-react";
 import type { IconName } from "./lovin-config";
 
@@ -50,6 +62,14 @@ function PinterestIcon({ className }: { className?: string }) {
   );
 }
 
+function SpotifyIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.503 17.308a.747.747 0 0 1-1.026.248c-2.81-1.717-6.348-2.106-10.515-1.154a.75.75 0 0 1-.336-1.462c4.562-1.043 8.473-.604 11.629 1.342.36.22.472.689.248 1.026zm1.47-3.266a.936.936 0 0 1-1.288.307c-3.217-1.978-8.12-2.55-11.924-1.396a.936.936 0 0 1-.548-1.79c4.346-1.32 9.761-.684 13.453 1.59.414.254.545.795.307 1.289zm.126-3.41c-3.858-2.29-10.224-2.502-13.918-1.38a1.124 1.124 0 0 1-.655-2.15c4.244-1.288 11.278-1.039 15.733 1.606a1.125 1.125 0 0 1-1.16 1.924z" />
+    </svg>
+  );
+}
+
 export const ICONS: Record<IconName, React.ComponentType<{ className?: string }>> = {
   Instagram,
   Twitter,
@@ -71,27 +91,43 @@ export const ICONS: Record<IconName, React.ComponentType<{ className?: string }>
   Pinterest: PinterestIcon,
   Snapchat: SnapchatIcon,
   Store: ShoppingBag,
+  Spotify: SpotifyIcon,
+  Headphones,
+  Book: BookOpen,
+  Camera,
+  Film,
+  Sparkles,
+  Location: MapPin,
+  Phone,
+  Portfolio: Briefcase,
+  Share: Share2,
+  Calendar,
+  Gift,
+  Flame,
 };
 
-export const ICON_NAMES: IconName[] = [
-  "Instagram",
-  "Twitter",
-  "Youtube",
-  "Tiktok",
-  "Facebook",
-  "Linkedin",
-  "Github",
-  "Whatsapp",
-  "Telegram",
-  "Discord",
-  "Twitch",
-  "Pinterest",
-  "Snapchat",
-  "Music",
-  "Coffee",
-  "Mail",
-  "Link",
-  "Heart",
-  "Globe",
-  "Store",
+export const ICON_CATEGORIES: { name: string; icons: IconName[] }[] = [
+  {
+    name: "Sosial Media",
+    icons: ["Instagram", "Tiktok", "Twitter", "Youtube", "Facebook", "Linkedin", "Pinterest", "Snapchat", "Twitch"],
+  },
+  {
+    name: "Komunikasi",
+    icons: ["Whatsapp", "Telegram", "Discord", "Mail", "Phone", "Share"],
+  },
+  {
+    name: "Konten & Musik",
+    icons: ["Spotify", "Music", "Headphones", "Camera", "Film", "Book", "Sparkles"],
+  },
+  {
+    name: "Bisnis & Portfolio",
+    icons: ["Store", "Coffee", "Portfolio", "Github", "Globe", "Calendar", "Gift"],
+  },
+  {
+    name: "Lainnya",
+    icons: ["Link", "Heart", "Flame", "Location"],
+  },
 ];
+
+export const ICON_NAMES: IconName[] = ICON_CATEGORIES.flatMap((c) => c.icons);
+

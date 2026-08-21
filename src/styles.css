@@ -41,6 +41,7 @@
   --radius: 1.25rem;
 
   /* Cozy sloth palette: warm cream, sage leaves, soft bark, gentle sunset */
+  --accent-hue: 150;
   --background: oklch(0.96 0.025 85);
   --foreground: oklch(0.32 0.045 55);
 
@@ -50,7 +51,7 @@
   --popover: oklch(0.98 0.018 85);
   --popover-foreground: oklch(0.32 0.045 55);
 
-  --primary: oklch(0.55 0.08 145);          /* sage leaf */
+  --primary: oklch(0.55 0.12 var(--accent-hue, 150));          /* dynamic accent leaf */
   --primary-foreground: oklch(0.98 0.015 85);
 
   --secondary: oklch(0.88 0.04 80);          /* warm sand */
@@ -67,23 +68,65 @@
 
   --border: oklch(0.85 0.03 75);
   --input: oklch(0.88 0.03 75);
-  --ring: oklch(0.6 0.1 145);
+  --ring: oklch(0.6 0.1 var(--accent-hue, 150));
 
-  --leaf: oklch(0.62 0.11 150);
+  --leaf: oklch(0.62 0.14 var(--accent-hue, 150));
   --bark: oklch(0.45 0.06 50);
   --sunset: oklch(0.78 0.13 55);
 
-  --gradient-sky: linear-gradient(180deg, oklch(0.94 0.04 85) 0%, oklch(0.9 0.05 75) 60%, oklch(0.86 0.07 60) 100%);
-  --gradient-leaf: linear-gradient(135deg, oklch(0.65 0.1 150), oklch(0.55 0.09 145));
-  --shadow-soft: 0 8px 24px -8px color-mix(in oklab, var(--bark) 25%, transparent);
-  --shadow-leaf: 0 10px 30px -10px color-mix(in oklab, var(--leaf) 45%, transparent);
+  --gradient-sky: linear-gradient(180deg, oklch(0.95 0.035 85) 0%, oklch(0.91 0.045 75) 60%, oklch(0.87 0.06 60) 100%);
+  --shadow-soft: 0 8px 24px -8px color-mix(in oklab, var(--bark) 20%, transparent);
+  --shadow-leaf: 0 10px 30px -10px color-mix(in oklab, var(--leaf) 35%, transparent);
+}
+
+.dark {
+  --background: oklch(0.18 0.02 240);
+  --foreground: oklch(0.92 0.02 85);
+
+  --card: oklch(0.23 0.025 240);
+  --card-foreground: oklch(0.92 0.02 85);
+
+  --popover: oklch(0.23 0.025 240);
+  --popover-foreground: oklch(0.92 0.02 85);
+
+  --primary: oklch(0.65 0.14 var(--accent-hue, 150));
+  --primary-foreground: oklch(0.15 0.02 240);
+
+  --secondary: oklch(0.28 0.03 240);
+  --secondary-foreground: oklch(0.9 0.02 85);
+
+  --muted: oklch(0.26 0.02 240);
+  --muted-foreground: oklch(0.65 0.03 240);
+
+  --accent: oklch(0.7 0.14 55);
+  --accent-foreground: oklch(0.15 0.02 240);
+
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.98 0.015 85);
+
+  --border: oklch(0.32 0.03 240);
+  --input: oklch(0.3 0.03 240);
+  --ring: oklch(0.65 0.14 var(--accent-hue, 150));
+
+  --leaf: oklch(0.68 0.15 var(--accent-hue, 150));
+  --bark: oklch(0.55 0.05 60);
+
+  --gradient-sky: linear-gradient(180deg, oklch(0.19 0.025 240) 0%, oklch(0.15 0.02 240) 60%, oklch(0.12 0.02 240) 100%);
+  --shadow-soft: 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+  --shadow-leaf: 0 10px 30px -10px color-mix(in oklab, var(--leaf) 25%, transparent);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html, body { background: var(--gradient-sky); color: var(--color-foreground); font-family: var(--font-sans); }
+  html, body {
+    background: var(--gradient-sky);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
 }
+
 
 @keyframes sway {
   0%, 100% { transform: rotate(-3deg); }
