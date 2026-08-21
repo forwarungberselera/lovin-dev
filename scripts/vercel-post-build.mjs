@@ -18,23 +18,20 @@ const funcDir = path.join(vercelOutputDir, "functions", "ssr.func");
 fs.mkdirSync(staticDir, { recursive: true });
 fs.mkdirSync(funcDir, { recursive: true });
 
-// 2. Copy static client assets
+// 2. Copy static client assets to static/
 const clientDist = path.join(root, "dist", "client");
 if (fs.existsSync(clientDist)) {
   fs.cpSync(clientDist, staticDir, { recursive: true });
   console.log("[vercel-post-build] Copied dist/client -> .vercel/output/static");
 }
 
-// 3. Setup Serverless Function wrapper for SSR
-const serverBundle = path.join(root, "dist", "server", "server.js");
-const serverAssets = path.join(root, "dist", "server", "assets");
-
-if (fs.existsSync(serverAssets)) {
-  const funcAssets = path.join(funcDir, "assets");
-  fs.cpSync(serverAssets, funcAssets, { recursive: true });
+// 3. Copy server bundle to functions/ssr.func
+const serverDist = path.join(root, "dist", "server");
+if (fs.existsSync(serverDist)) {
+  fs.cpSync(serverDist, funcDir, { recursive: true });
 }
 
-// Write .vc-config.json for nodejs runtime
+// Write .vc-config.json
 const vcConfig = {
   runtime: "nodejs22.x",
   handler: "index.mjs",
@@ -42,7 +39,7 @@ const vcConfig = {
 };
 fs.writeFileSync(path.join(funcDir, ".vc-config.json"), JSON.stringify(vcConfig, null, 2));
 
-// Write handler entry point for Vercel Node Serverless Function
+// Write handler adapter
 const handlerCode = `
 import serverEntry from "./server.js";
 
@@ -69,7 +66,7 @@ export default async function handler(req, res) {
       for await (const chunk of req) {
         chunks.push(chunk);
       }
-      body = Buffer.concat(chunks);
+      body = chunks.length > 0 ? Buffer.concat(chunks) : undefined;
     }
 
     const request = new Request(url.toString(), {
@@ -80,7 +77,7 @@ export default async function handler(req, res) {
 
     const response = await serverEntry.fetch(request, process.env, {});
 
-    res.statusCode = response.status;
+    res.statusCode = response.status || 200;
     response.headers.forEach((value, key) => {
       res.setHeader(key, value);
     });
@@ -90,25 +87,28 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error("Vercel SSR Handler Error:", err);
     res.statusCode = 500;
-    res.setHeader("content-type", "text/plain");
-    res.end("Internal Server Error");
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    res.end(\`
+      <!doctype html>
+      <html>
+        <head><title>500 - Server Error</title></head>
+        <body style="font-family:sans-serif;padding:2rem;text-align:center;">
+          <h1>Terjadi Gangguan Server</h1>
+          <p>\${err?.message || "Serverless Function invocation error"}</p>
+          <a href="/" style="color:#10b981;">Muat Ulang</a>
+        </body>
+      </html>
+    \`);
   }
 }
 `;
 
 fs.writeFileSync(path.join(funcDir, "index.mjs"), handlerCode);
-if (fs.existsSync(serverBundle)) {
-  fs.copyFileSync(serverBundle, path.join(funcDir, "server.js"));
-}
 
-// 4. Write config.json for routing
+// 4. Config.json routing
 const configJson = {
   version: 3,
   routes: [
-    {
-      src: "/assets/(.*)",
-      dest: "/assets/$1",
-    },
     {
       handle: "filesystem",
     },
@@ -120,4 +120,5 @@ const configJson = {
 };
 fs.writeFileSync(path.join(vercelOutputDir, "config.json"), JSON.stringify(configJson, null, 2));
 
-console.log("[vercel-post-build] Vercel Build Output API v3 configured successfully.");
+console.log("[vercel-post-build] Vercel Build Output API v3 setup finished.");
+
